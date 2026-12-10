@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Precificação 3D — Desktop</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    margin: 0;
+    padding: 28px 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .wrapper {
+    max-width: 960px;
+    width: 100%;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    color: #0f172a;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin: 4px 0 0;
+  }
+
+  /* Seletor de Abas */
+  .tabs {
+    display: inline-flex;
+    background: #e2e8f0;
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { color: #0f172a; }
+  .tab.active {
+    background: #ffffff;
+    color: #1d4ed8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  /* Grid Principal Desktop (2 colunas) */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Cartões de Formulário */
+  .card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .card:last-child { margin-bottom: 0; }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin: 0 0 12px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 12px;
+  }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  label {
+    font-size: 14px;
+    color: #334155;
+    flex: 1;
+  }
+  input {
+    width: 115px;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0f172a;
+    background: #f8fafc;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  /* Coluna Direita: Painel de Resultados Fixo ao Rolar */
+  .results-panel {
+    position: sticky;
+    top: 20px;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  }
+  .results-panel h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+    margin: 0 0 16px;
+  }
+  .breakdown {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .res-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+  }
+  .res-line:last-child { margin-bottom: 0; }
+  .res-line.total {
+    border-top: 1px solid #334155;
+    padding-top: 10px;
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .price-card {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-left: 4px solid #38bdf8;
+  }
+  .price-card.mkt { border-left-color: #fb923c; }
+  .price-card.profit { border-left-color: #4ade80; }
+  .price-card-label {
+    font-size: 12px;
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .price-card-val {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .price-card.mkt .price-card-val { color: #fdba74; }
+  .price-card.profit .price-card-val { color: #4ade80; font-size: 20px; }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s;
+  }
+  .btn-reset {
+    background: #334155;
+    color: #e2e8f0;
+  }
+  .btn-reset:hover { background: #475569; }
+  .btn-clear {
+    background: transparent;
+    border: 1px solid #475569;
+    color: #cbd5e1;
+  }
+  .btn-clear:hover { background: #1e293b; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <div>
+      <h1>Calculadora de Precificação 3D</h1>
+      <p class="subtitle">Cálculo em tempo real para colecionáveis pintados e peças comerciais</p>
+    </div>
+    <div class="tabs">
+      <button id="tabBonecos" class="tab active" onclick="mudarModo('bonecos')">Action Figures</button>
+      <button id="tabPecas" class="tab" onclick="mudarModo('pecas')">Peças</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <!-- Coluna Esquerda: Entradas -->
+    <div>
+      <div class="card">
+        <div class="card-title">1. Dados da Impressão &amp; Máquina</div>
+        <div class="row pecas-only hidden">
+          <label for="qtdPecas">Quantidade de peças na mesa (lote):</label>
+          <input id="qtdPecas" type="number" step="1" min="1" value="1" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="peso">Quanto Filamento vai gastar (g):</label>
+          <input id="peso" type="number" step="any" value="80" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="horasImp">Tempo total de impressão (horas):</label>
+          <input id="horasImp" type="number" step="any" value="14" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="precoKg">Preço do rolo de 1 kg (R$):</label>
+          <input id="precoKg" type="number" step="any" value="120" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="consumoW">Consumo médio da impressora (W):</label>
+          <input id="consumoW" type="number" step="any" value="120" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="tarifaKwh">Tarifa de energia elétrica (R$/kWh):</label>
+          <input id="tarifaKwh" type="number" step="any" value="0.85" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="depreciacao">Depreciação e manutenção (R$/h):</label>
+          <input id="depreciacao" type="number" step="any" value="0.70" oninput="calcular()">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Acabamento, Insumos &amp; Mão de Obra</div>
+
+        <!-- Modo Bonecos -->
+        <div class="row bonecos-only">
+          <label for="insumosPintura">Insumos de pintura e caixa (R$):</label>
+          <input id="insumosPintura" type="number" step="any" value="6" oninput="calcular()">
+        </div>
+        <div class="row bonecos-only">
+          <label for="horasTrab">Tempo de Acabamento e pintura (horas):</label>
+          <input id="horasTrab" type="number" step="any" value="1.5" oninput="calcular()">
+        </div>
+
+        <!-- Modo Peças -->
+        <div class="row pecas-only hidden">
+          <label for="acessorios">Acessórios por peça (argola, imã, parafuso R$):</label>
+          <input id="acessorios" type="number" step="any" value="0.50" oninput="calcular()">
+        </div>
+        <div class="row pecas-only hidden">
+          <label for="embalagem">Embalagem / saquinho / etiqueta (R$):</label>
+          <input id="embalagem" type="number" step="any" value="0.80" oninput="calcular()">
+        </div>
+        <div class="row pecas-only hidden">
+          <label for="minTrabalho">Limpeza e remoção de suporte por peça (min):</label>
+          <input id="minTrabalho" type="number" step="any" value="5" oninput="calcular()">
+        </div>
+
+        <div class="row">
+          <label for="valorHora">Valor da sua hora de trabalho (R$/h):</label>
+          <input id="valorHora" type="number" step="any" value="35" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="taxaFalha">Margem de segurança / falha (%):</label>
+          <input id="taxaFalha" type="number" step="any" value="10" oninput="calcular()">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">3. Margem de Lucro &amp; Taxas de Canal</div>
+        <div class="row">
+          <label for="margemLucro">Margem de lucro desejada (%):</label>
+          <input id="margemLucro" type="number" step="any" value="40" oninput="calcular()">
+        </div>
+        <div class="row">
+          <label for="taxaMkt">Comissão Marketplace (%):</label>
+          <input id="taxaMkt" type="number" step="any" value="20" oninput="calcular()">
+        </div>
+        <div class="row pecas-only hidden">
+          <label for="taxaFixa">Taxa fixa por item vendido na Shopee (R$):</label>
+          <input id="taxaFixa" type="number" step="any" value="4.00" oninput="calcular()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Coluna Direita: Resultados -->
+    <div class="results-panel">
+      <h2>Resumo de Custos &amp; Preços</h2>
+
+      <div class="breakdown">
+        <div class="res-line">
+          <span>Filamento + Energia + Máquina:</span>
+          <strong id="resImp">R$ 0,00</strong>
+        </div>
+        <div class="res-line">
+          <span id="lblInsumos">Insumos de pintura e caixa:</span>
+          <strong id="resInsumos">R$ 0,00</strong>
+        </div>
+        <div class="res-line">
+          <span>Mão de obra manual:</span>
+          <strong id="resMo">R$ 0,00</strong>
+        </div>
+        <div class="res-line total">
+          <span>Custo Unitário Total (c/ risco):</span>
+          <span id="resTotal">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div class="price-card">
+        <span class="price-card-label">Preço Venda Direta (PIX / WhatsApp / Instagram)</span>
+        <span class="price-card-val" id="resDireto">R$ 0,00</span>
+      </div>
+
+      <div class="price-card mkt">
+        <span class="price-card-label" id="lblMkt">Preço Anúncio Marketplace (cobrindo comissão)</span>
+        <span class="price-card-val" id="resMkt">R$ 0,00</span>
+      </div>
+
+      <div class="price-card profit">
+        <span class="price-card-label">Lucro Líquido por Unidade Vendida</span>
+        <span class="price-card-val" id="resLucro">R$ 0,00</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-clear" onclick="limpar()">Zerar Medidas da Peça</button>
+        <button class="btn btn-reset" onclick="mudarModo(modoAtual)">Restaurar Padrão</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let modoAtual = 'bonecos';
+const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const val = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+
+function mudarModo(modo) {
+  modoAtual = modo;
+  document.getElementById('tabBonecos').classList.toggle('active', modo === 'bonecos');
+  document.getElementById('tabPecas').classList.toggle('active', modo === 'pecas');
+
+  document.querySelectorAll('.bonecos-only').forEach(el => el.classList.toggle('hidden', modo !== 'bonecos'));
+  document.querySelectorAll('.pecas-only').forEach(el => el.classList.toggle('hidden', modo !== 'pecas'));
+
+  if (modo === 'bonecos') {
+    document.getElementById('peso').value = 80;
+    document.getElementById('horasImp').value = 14;
+    document.getElementById('valorHora').value = 35;
+    document.getElementById('taxaFalha').value = 10;
+    document.getElementById('margemLucro').value = 40;
+    document.getElementById('lblInsumos').textContent = 'Insumos de pintura e caixa:';
+    document.getElementById('lblMkt').textContent = 'Preço Anúncio Marketplace (cobrindo comissão)';
+  } else {
+    document.getElementById('qtdPecas').value = 1;
+    document.getElementById('peso').value = 45;
+    document.getElementById('horasImp').value = 2.5;
+    document.getElementById('valorHora').value = 25;
+    document.getElementById('taxaFalha').value = 8;
+    document.getElementById('margemLucro').value = 50;
+    document.getElementById('lblInsumos').textContent = 'Acessórios e embalagem (por peça):';
+    document.getElementById('lblMkt').textContent = 'Preço Anúncio Shopee (comissão + taxa fixa)';
+  }
+  calcular();
+}
+
+function calcular() {
+  const peso = val('peso');
+  const horasImp = val('horasImp');
+  const precoKg = val('precoKg');
+  const consumoW = val('consumoW');
+  const tarifaKwh = val('tarifaKwh');
+  const depreciacao = val('depreciacao');
+  const valorHora = val('valorHora');
+  const taxaFalha = val('taxaFalha');
+  const margemLucro = val('margemLucro');
+  const taxaMkt = val('taxaMkt');
+
+  if (taxaMkt >= 100) return;
+
+  const custoFilamento = (peso / 1000) * precoKg;
+  const custoEnergia = (consumoW / 1000) * horasImp * tarifaKwh;
+  const custoMaquina = depreciacao * horasImp;
+  const custoBaseImp = custoFilamento + custoEnergia + custoMaquina;
+
+  let custoImpUnit = 0;
+  let custoInsumosUnit = 0;
+  let custoMoUnit = 0;
+  let taxaFixa = 0;
+
+  if (modoAtual === 'bonecos') {
+    custoImpUnit = custoBaseImp;
+    custoInsumosUnit = val('insumosPintura');
+    custoMoUnit = val('horasTrab') * valorHora;
+  } else {
+    const qtdPecas = Math.max(1, Math.floor(val('qtdPecas')));
+    custoImpUnit = custoBaseImp / qtdPecas;
+    custoInsumosUnit = val('acessorios') + val('embalagem');
+    custoMoUnit = (val('minTrabalho') / 60) * valorHora;
+    taxaFixa = val('taxaFixa');
+  }
+
+  const custoTotal = (custoImpUnit + custoInsumosUnit + custoMoUnit) * (1 + taxaFalha / 100);
+  const precoDireto = custoTotal * (1 + margemLucro / 100);
+  const lucroLiquido = precoDireto - custoTotal;
+  const precoMkt = (precoDireto + taxaFixa) / (1 - taxaMkt / 100);
+
+  document.getElementById('resImp').textContent = brl(custoImpUnit);
+  document.getElementById('resInsumos').textContent = brl(custoInsumosUnit);
+  document.getElementById('resMo').textContent = brl(custoMoUnit);
+  document.getElementById('resTotal').textContent = brl(custoTotal);
+  document.getElementById('resDireto').textContent = brl(precoDireto);
+  document.getElementById('resMkt').textContent = brl(precoMkt);
+  document.getElementById('resLucro').textContent = brl(lucroLiquido);
+}
+
+function limpar() {
+  if (modoAtual === 'bonecos') {
+    ['peso', 'horasImp', 'insumosPintura', 'horasTrab'].forEach(id => document.getElementById(id).value = 0);
+  } else {
+    document.getElementById('qtdPecas').value = 1;
+    ['peso', 'horasImp', 'acessorios', 'minTrabalho'].forEach(id => document.getElementById(id).value = 0);
+  }
+  calcular();
+}
+
+calcular();
+</script>
+</body>
+</html>
